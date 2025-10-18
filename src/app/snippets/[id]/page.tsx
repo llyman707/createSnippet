@@ -40,3 +40,13 @@ export default async function SnippetShowPage(props: any) {
         </div>
     );
 }
+
+export async function generalStaticParams() {
+    const snippets = await db.snippet.findMany();
+
+    return snippets.map((snippet) => {
+        return {
+            id: snippet.id.toString(),
+        };
+    });
+}

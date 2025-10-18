@@ -1,5 +1,6 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 
@@ -17,14 +18,12 @@ export async function deleteSnippet(id: number) {
         where: { id },
     });
 
-    redirect('/');
+    revalidatePath(`/snippets/${id}`);
+    redirect(`/snippets/${id}`);
 }
 
 export async function createSnippet(formState: { message: string }, formData: FormData) {
     try {
-        
-
-   
         const title = formData.get('title');
         const code = formData.get('code');
     
@@ -39,27 +38,26 @@ export async function createSnippet(formState: { message: string }, formData: Fo
             };
         }
 
-        const snippet = await db.snippet.create({
+        await db.snippet.create({
             data: {
                 title,
                 code
             },
         });
-    
-        throw new Error('Failed to save to database.');
         
     } catch (err: unknown) {
         if (err instanceof Error) {
             return {
-                message: err.message
+                message: err.message,
             };
         } else {
             return {
                 message: 'something went wrong...',
-            }
+            };
         }
     }
 
+    revalidatePath('/');
         redirect('/');
     }
     
